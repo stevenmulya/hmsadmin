@@ -13,27 +13,32 @@ export default function CustomerList() {
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebouncedValue(search, 500);
 
-  useEffect(() => {
+  const fetchCustomers = () => {
     setLoading(true);
     apiClient.get('/admin/customers', { params: { search: debouncedSearch } })
       .then(response => {
-        setCustomers(response.data.data);
+        const data = response.data.data;
+        setCustomers(Array.isArray(data) ? data : []);
       })
       .catch(() => toast.error("Gagal memuat data customer."))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchCustomers();
   }, [debouncedSearch]);
 
   const handleDownloadCsv = () => {
     setDownloading(true);
     const toastId = toast.loading('Mempersiapkan file CSV...');
-    apiClient.get('/admin/customers/export-csv', {
+    apiClient.get('/admin/download/export-csv/customers', {
       responseType: 'blob',
     })
     .then(response => {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'hms_customers.csv');
+      link.setAttribute('download', `customers_${new Date().getTime()}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -45,23 +50,37 @@ export default function CustomerList() {
     })
     .finally(() => setDownloading(false));
   };
+
+  const handleDelete = (id) => {
+    if (!window.confirm("Apakah Anda yakin ingin menghapus customer ini?")) return;
+
+    const promise = apiClient.delete(`/admin/customers/${id}`);
+
+    toast.promise(promise, {
+      loading: 'Menghapus customer...',
+      success: () => {
+        fetchCustomers();
+        return 'Customer berhasil dihapus!';
+      },
+      error: (err) => err.response?.data?.message || 'Gagal menghapus customer.',
+    });
+  };
   
   const rows = customers.map((customer) => (
     <Table.Tr key={customer.id}>
-      <Table.Td>{customer.customer_name}</Table.Td>
-      <Table.Td>{customer.customer_username}</Table.Td>
-      <Table.Td>{customer.customer_phone}</Table.Td>
-      <Table.Td>{customer.email}</Table.Td>
+      <Table.Td>{String(customer.customer_name || '')}</Table.Td>
+      <Table.Td>{String(customer.customer_username || '')}</Table.Td>
+      <Table.Td>{String(customer.customer_phone || '')}</Table.Td>
+      <Table.Td>{String(customer.email || '')}</Table.Td>
       <Table.Td>
         {customer.is_verified ? <Badge color="green">Terverifikasi</Badge> : <Badge color="yellow">Pending</Badge>}
       </Table.Td>
       <Table.Td>
         <Group gap="xs">
-          {/* --- SYNCHRONIZED STYLE --- */}
           <ActionIcon component={Link} to={`/customers/${customer.customer_username}`} variant="subtle" color="blue" title="View Details">
             <IconEye size="1rem" />
           </ActionIcon>
-          <ActionIcon variant="subtle" color="red" title="Delete Customer">
+          <ActionIcon variant="subtle" color="red" title="Delete Customer" onClick={() => handleDelete(customer.id)}>
             <IconTrash size="1rem" />
           </ActionIcon>
         </Group>

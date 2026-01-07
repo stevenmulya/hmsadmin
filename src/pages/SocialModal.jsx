@@ -30,7 +30,7 @@ export default function SocialModal({ opened, onClose, onSubmit, social }) {
           platform: social.platform,
           url: social.url,
           is_visible: social.is_visible,
-          logo: null, // Always reset file input
+          logo: null,
         });
         setPreview(social.logo_url);
       } else {
@@ -38,7 +38,6 @@ export default function SocialModal({ opened, onClose, onSubmit, social }) {
         setPreview(null);
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [social, opened]);
 
   return (

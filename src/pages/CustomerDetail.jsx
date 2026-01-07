@@ -1,7 +1,3 @@
-// --- Customer Detail Page (Refined Layout) ---
-// This version uses separate Paper components for Account, Company,
-// and Personal information for a cleaner and more organized UI.
-
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
@@ -18,7 +14,6 @@ import toast from 'react-hot-toast';
 import { useDisclosure } from '@mantine/hooks';
 import { useForm } from '@mantine/form';
 
-// --- Reusable Helper Components (No Changes Needed Here) ---
 const DetailItem = ({ icon: Icon, label, value }) => (
     <div>
         <Group gap="xs" wrap="nowrap">
@@ -69,7 +64,6 @@ const FileLink = ({ url, path, label }) => {
     );
 };
 
-// --- Main Page Component ---
 export default function CustomerDetail() {
   const { customerUsername } = useParams();
   const [customer, setCustomer] = useState(null);
@@ -87,6 +81,7 @@ export default function CustomerDetail() {
       .catch(() => toast.error('Gagal memuat detail customer.'))
       .finally(() => setLoading(false));
   };
+  
   useEffect(() => { fetchCustomer(); }, [customerUsername]);
   
   const handleUpdate = async (values) => {
@@ -141,7 +136,6 @@ export default function CustomerDetail() {
         </Tabs.List>
 
         <Tabs.Panel value="profile" pt="lg">
-            {/* --- CARD 1: ACCOUNT & MARKETING INFO --- */}
             <Paper withBorder p="xl" radius="md">
                 <Title order={4} mb="lg">Informasi Akun</Title>
                 <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="lg">
@@ -169,8 +163,6 @@ export default function CustomerDetail() {
                 </Group>
             </Paper>
 
-            {/* --- CARD 2 (CONDITIONAL): COMPANY/PERSONAL INFO --- */}
-            {/* This card is now separate and has a top margin (mt="xl") for spacing */}
             {customer.customer_role === 'company' && customer.company_details && (
                 <Paper withBorder p="xl" radius="md" mt="xl">
                     <Title order={4} mb="lg">Informasi Perusahaan</Title>

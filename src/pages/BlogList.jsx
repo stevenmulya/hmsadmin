@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import apiClient from '../api/apiClient';
 import toast from 'react-hot-toast';
 import { 
-    Table, Title, Loader, Badge, ActionIcon, Group, Center, Paper, 
+    Table, Title, Badge, ActionIcon, Group, Center, Paper, 
     Text, Button, Image, TextInput, Box, LoadingOverlay, Modal 
 } from '@mantine/core';
 import { IconPencil, IconTrash, IconPlus, IconSearch } from '@tabler/icons-react';
@@ -20,7 +20,10 @@ export default function BlogList() {
   const fetchBlogs = () => {
     setLoading(true);
     apiClient.get('/admin/blogs', { params: { search: debouncedSearch } })
-      .then(res => setBlogs(res.data.data))
+      .then(res => {
+        const data = res.data.data;
+        setBlogs(Array.isArray(data) ? data : []);
+      })
       .catch(() => toast.error("Gagal memuat artikel."))
       .finally(() => setLoading(false));
   };
@@ -42,11 +45,11 @@ export default function BlogList() {
         fetchBlogs();
         return 'Artikel berhasil dihapus!';
       },
-      error: 'Gagal menghapus artikel.',
+      error: (err) => err.response?.data?.message || 'Gagal menghapus artikel.',
     });
   };
 
-  const rows = blogs.map((blog) => (
+  const rows = Array.isArray(blogs) ? blogs.map((blog) => (
     <Table.Tr key={blog.id}>
       <Table.Td>
         <Image 
@@ -58,15 +61,18 @@ export default function BlogList() {
           fallbackSrc="https://via.placeholder.com/160x100?text=No+Image" 
         />
       </Table.Td>
-      <Table.Td>{blog.title}</Table.Td>
-      <Table.Td>{blog.category}</Table.Td>
-      <Table.Td>{blog.author}</Table.Td>
+      <Table.Td>{String(blog.title || '')}</Table.Td>
+      <Table.Td>
+        {typeof blog.category === 'object' ? blog.category?.name : String(blog.category || '-')}
+      </Table.Td>
+      <Table.Td>
+        {typeof blog.author === 'object' ? blog.author?.name : String(blog.author || '-')}
+      </Table.Td>
       <Table.Td>
         {blog.is_visible ? <Badge color="green">Published</Badge> : <Badge color="gray">Draft</Badge>}
       </Table.Td>
       <Table.Td>
         <Group gap="xs">
-          {/* --- THE FIX IS HERE: Added variant="subtle" for consistency --- */}
           <ActionIcon component={Link} to={`/blogs/edit/${blog.slug}`} variant="subtle" color="blue" title="Edit Artikel">
             <IconPencil size="1rem" />
           </ActionIcon>
@@ -76,12 +82,12 @@ export default function BlogList() {
         </Group>
       </Table.Td>
     </Table.Tr>
-  ));
+  )) : [];
 
   return (
     <>
       <Modal opened={deleteModalOpened} onClose={closeDeleteModal} title="Konfirmasi Hapus Artikel" centered>
-        <Text>Anda yakin ingin menghapus artikel "{blogToDelete?.title}"?</Text>
+        <Text>Anda yakin ingin menghapus artikel "{typeof blogToDelete?.title === 'string' ? blogToDelete.title : ''}"?</Text>
         <Group justify="flex-end" mt="md">
             <Button variant="default" onClick={closeDeleteModal}>Batal</Button>
             <Button color="red" onClick={confirmDelete}>Hapus</Button>

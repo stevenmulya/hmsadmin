@@ -1,7 +1,3 @@
-// --- Social Link Management Page (Professional Table Version) ---
-// This version uses a standard table layout for consistency, with search
-// and a professional in-place loading overlay.
-
 import { useEffect, useState } from 'react';
 import apiClient from '../api/apiClient';
 import toast from 'react-hot-toast';
@@ -20,8 +16,6 @@ export default function SocialList() {
   const [deleteModalOpened, { open: openDeleteModal, close: closeDeleteModal }] = useDisclosure(false);
   const [editingSocial, setEditingSocial] = useState(null);
   const [socialToDelete, setSocialToDelete] = useState(null);
-
-  // --- Search State Management ---
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebouncedValue(search, 500);
 
@@ -40,6 +34,8 @@ export default function SocialList() {
 
   const handleSubmit = (values) => {
     const formData = new FormData();
+    const isEditing = !!editingSocial;
+
     Object.keys(values).forEach(key => {
         if (key === 'is_visible') {
             formData.append(key, values[key] ? '1' : '0');
@@ -48,9 +44,8 @@ export default function SocialList() {
         }
     });
     
-    const isEditing = !!editingSocial;
     if (isEditing) {
-        formData.append('_method', 'POST');
+        formData.append('_method', 'PUT');
     }
     
     const url = isEditing ? `/admin/socials/${editingSocial.id}` : '/admin/socials';

@@ -36,10 +36,30 @@ export default function BlogCategoryList() {
     const promise = isEditing 
       ? apiClient.put(`/admin/blog-categories/${editingCategory.id}`, values)
       : apiClient.post('/admin/blog-categories', values);
+    
     toast.promise(promise, {
       loading: isEditing ? 'Menyimpan...' : 'Menambah...',
-      success: () => { fetchCategories(); return isEditing ? 'Kategori diperbarui!' : 'Kategori ditambahkan!'; },
+      success: () => { 
+        fetchCategories(); 
+        closeModal();
+        return isEditing ? 'Kategori diperbarui!' : 'Kategori ditambahkan!'; 
+      },
       error: (err) => err.response?.data?.message || 'Terjadi kesalahan.',
+    });
+  };
+
+  const handleDelete = (id) => {
+    if (!window.confirm("Apakah Anda yakin ingin menghapus kategori ini?")) return;
+
+    const promise = apiClient.delete(`/admin/blog-categories/${id}`);
+
+    toast.promise(promise, {
+      loading: 'Menghapus...',
+      success: () => {
+        fetchCategories();
+        return 'Kategori dihapus!';
+      },
+      error: (err) => err.response?.data?.message || 'Gagal menghapus kategori.',
     });
   };
 
@@ -49,10 +69,10 @@ export default function BlogCategoryList() {
       <Table.Td>{cat.slug}</Table.Td>
       <Table.Td>
         <Group gap="xs">
-          <ActionIcon variant="subtle" color="blue" onClick={() => handleEdit(cat)} title="Edit Kategori">
+          <ActionIcon variant="subtle" color="blue" onClick={() => handleEdit(cat)} title="Edit">
             <IconPencil size="1rem" />
           </ActionIcon>
-          <ActionIcon variant="subtle" color="red" title="Hapus Kategori">
+          <ActionIcon variant="subtle" color="red" onClick={() => handleDelete(cat.id)} title="Hapus">
             <IconTrash size="1rem" />
           </ActionIcon>
         </Group>
