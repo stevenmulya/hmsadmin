@@ -51,11 +51,6 @@ export default function AdminLayout() {
 
       <AppShell.Navbar p="md">
         <NavLink 
-          component={RouterNavLink} to="/" end label="Dashboard"
-          leftSection={<IconGauge size="1rem" stroke={1.5} />}
-          onClick={opened ? toggle : undefined}
-        />
-        <NavLink 
           component={RouterNavLink} to="/customers" label="Customers"
           leftSection={<IconUsers size="1rem" stroke={1.5} />}
           onClick={opened ? toggle : undefined}

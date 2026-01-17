@@ -29,7 +29,7 @@ export default function PartnerModal({ opened, onClose, onSubmit, partner }) {
           link: partner.link || '',
           type: partner.type,
           is_visible: partner.is_visible,
-          logo: null, // Always reset file input
+          logo: null,
         });
         setPreview(partner.logo_url);
       } else {
@@ -37,12 +37,29 @@ export default function PartnerModal({ opened, onClose, onSubmit, partner }) {
         setPreview(null);
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [partner, opened]);
+
+  const handleFormSubmit = (values) => {
+    const formData = new FormData();
+    formData.append('name', values.name);
+    formData.append('link', values.link || '');
+    formData.append('type', values.type);
+    formData.append('is_visible', values.is_visible ? '1' : '0');
+    
+    if (values.logo) {
+      formData.append('logo', values.logo);
+    }
+
+    if (isEditing) {
+      formData.append('_method', 'PUT');
+    }
+
+    onSubmit(formData);
+  };
 
   return (
     <Modal opened={opened} onClose={onClose} title={isEditing ? 'Edit Partner' : 'Tambah Partner Baru'} centered>
-      <form onSubmit={form.onSubmit((values) => onSubmit(values))}>
+      <form onSubmit={form.onSubmit(handleFormSubmit)}>
         <TextInput label="Nama Partner" {...form.getInputProps('name')} required />
         <TextInput label="Website Link" placeholder="https://example.com" mt="md" {...form.getInputProps('link')} />
         <Select label="Tipe" data={['vendor', 'client']} {...form.getInputProps('type')} required mt="md" />
@@ -58,7 +75,12 @@ export default function PartnerModal({ opened, onClose, onSubmit, partner }) {
           required={!isEditing}
         />
         {preview && <Image src={preview} w={100} h="auto" mt="sm" radius="sm" />}
-        <Switch label="Tampilkan Partner" mt="lg" {...form.getInputProps('is_visible', { type: 'checkbox' })} />
+        <Switch 
+          label="Tampilkan Partner" 
+          mt="lg" 
+          {...form.getInputProps('is_visible', { type: 'checkbox' })} 
+          checked={form.values.is_visible} 
+        />
         <Group justify="flex-end" mt="lg">
           <Button variant="default" onClick={onClose}>Batal</Button>
           <Button type="submit">{isEditing ? 'Simpan Perubahan' : 'Tambah Partner'}</Button>

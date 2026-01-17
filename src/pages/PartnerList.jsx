@@ -1,12 +1,8 @@
-// --- Partner Management Page (Professional Table Version) ---
-// This version uses a standard table layout for consistency, with search
-// and a professional in-place loading overlay.
-
 import { useEffect, useState } from 'react';
 import apiClient from '../api/apiClient';
 import toast from 'react-hot-toast';
 import { 
-    Table, Title, Loader, Badge, ActionIcon, Group, Center, 
+    Table, Title, Badge, ActionIcon, Group, Center, 
     Paper, Text, Button, Modal, Image, Box, LoadingOverlay, Anchor, TextInput
 } from '@mantine/core';
 import { IconPencil, IconTrash, IconPlus, IconSearch } from '@tabler/icons-react';
@@ -21,7 +17,6 @@ export default function PartnerList() {
   const [editingPartner, setEditingPartner] = useState(null);
   const [partnerToDelete, setPartnerToDelete] = useState(null);
 
-  // --- Search State Management ---
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebouncedValue(search, 500);
 
@@ -38,30 +33,22 @@ export default function PartnerList() {
   const handleAdd = () => { setEditingPartner(null); openModal(); };
   const handleEdit = (partner) => { setEditingPartner(partner); openModal(); };
 
-  const handleSubmit = (values) => {
-    const formData = new FormData();
-    Object.keys(values).forEach(key => {
-        if (key === 'is_visible') {
-            formData.append(key, values[key] ? '1' : '0');
-        } else if (values[key] !== null) {
-            formData.append(key, values[key]);
-        }
-    });
-    
+  const handleSubmit = (formData) => {
     const isEditing = !!editingPartner;
-    if (isEditing) {
-        formData.append('_method', 'POST');
-    }
-    
     const url = isEditing ? `/admin/partners/${editingPartner.id}` : '/admin/partners';
+    
     const promise = apiClient.post(url, formData, { 
       headers: { 'Content-Type': 'multipart/form-data' } 
     });
     
     toast.promise(promise, {
-      loading: 'Menyimpan partner...',
-      success: () => { fetchPartners(); closeModal(); return 'Partner berhasil disimpan!'; },
-      error: 'Gagal menyimpan partner. Periksa kembali isian Anda.',
+      loading: isEditing ? 'Memperbarui partner...' : 'Menyimpan partner...',
+      success: () => { 
+        fetchPartners(); 
+        closeModal(); 
+        return isEditing ? 'Partner berhasil diperbarui!' : 'Partner berhasil ditambahkan!'; 
+      },
+      error: (err) => err.response?.data?.message || 'Gagal menyimpan partner.',
     });
   };
 
@@ -87,7 +74,7 @@ export default function PartnerList() {
         </Table.Td>
         <Table.Td>{partner.name}</Table.Td>
         <Table.Td>
-            <Anchor href={partner.link} target="_blank" size="sm" lineClamp={1}>{partner.link}</Anchor>
+            <Anchor href={partner.link} target="_blank" size="sm" lineClamp={1}>{partner.link || '-'}</Anchor>
         </Table.Td>
         <Table.Td><Badge variant="outline">{partner.type}</Badge></Table.Td>
         <Table.Td>{partner.is_visible ? <Badge color="green">Visible</Badge> : <Badge color="gray">Hidden</Badge>}</Table.Td>
@@ -103,6 +90,7 @@ export default function PartnerList() {
   return (
     <>
       <PartnerModal opened={modalOpened} onClose={closeModal} onSubmit={handleSubmit} partner={editingPartner} />
+      
       <Modal opened={deleteModalOpened} onClose={closeDeleteModal} title="Konfirmasi Hapus Partner" centered>
         <Text>Anda yakin ingin menghapus "{partnerToDelete?.name}"?</Text>
         <Group justify="flex-end" mt="md">
@@ -126,7 +114,7 @@ export default function PartnerList() {
 
       <Paper withBorder shadow="sm" radius="md" p="0">
         <Box pos="relative" style={{ minHeight: 150 }}>
-            <LoadingOverlay visible={loading} />
+            <LoadingOverlay visible={loading} zIndex={10} overlayProps={{ radius: "sm", blur: 2 }} />
             <Table striped highlightOnHover verticalSpacing="sm">
                 <Table.Thead>
                     <Table.Tr>

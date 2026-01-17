@@ -1,4 +1,3 @@
-// --- Reusable Product Form Component (Final Version with Text-Based Tags) ---
 import { useEffect, useState } from 'react';
 import { 
     TextInput, Textarea, Button, Group, SimpleGrid, NumberInput, 
@@ -37,7 +36,6 @@ export default function ProductForm({ product }) {
   });
   
   useEffect(() => {
-    // --- THE FIX IS HERE: Access the 'data' key from the response ---
     apiClient.get('/admin/categories').then(res => setCategories(res.data.data));
   }, []);
 
@@ -56,7 +54,13 @@ export default function ProductForm({ product }) {
         product_mainimage: null,
         product_imagelist: [],
       });
-      setMainImagePreview(product.product_mainimage_url || null);
+      
+      if (product.product_mainimage_url) {
+        setMainImagePreview(product.product_mainimage_url);
+      } else {
+        setMainImagePreview(null);
+      }
+      
       setExistingImages(product.images || []);
     }
   }, [product, isEditing]);

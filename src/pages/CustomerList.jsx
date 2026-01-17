@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import apiClient from '../api/apiClient';
 import toast from 'react-hot-toast';
-import { Table, Title, Badge, ActionIcon, Group, Center, Paper, Text, Button, TextInput, Box, LoadingOverlay } from '@mantine/core';
-import { IconEye, IconTrash, IconDownload, IconSearch } from '@tabler/icons-react';
+import { Table, Title, ActionIcon, Group, Center, Paper, Text, Button, TextInput, Box, LoadingOverlay } from '@mantine/core';
+import { IconEye, IconDownload, IconSearch } from '@tabler/icons-react';
 import { Link } from 'react-router-dom';
 import { useDebouncedValue } from '@mantine/hooks';
 
@@ -31,7 +31,7 @@ export default function CustomerList() {
   const handleDownloadCsv = () => {
     setDownloading(true);
     const toastId = toast.loading('Mempersiapkan file CSV...');
-    apiClient.get('/admin/download/export-csv/customers', {
+    apiClient.get('/admin/customers/export-csv', {
       responseType: 'blob',
     })
     .then(response => {
@@ -51,37 +51,22 @@ export default function CustomerList() {
     .finally(() => setDownloading(false));
   };
 
-  const handleDelete = (id) => {
-    if (!window.confirm("Apakah Anda yakin ingin menghapus customer ini?")) return;
-
-    const promise = apiClient.delete(`/admin/customers/${id}`);
-
-    toast.promise(promise, {
-      loading: 'Menghapus customer...',
-      success: () => {
-        fetchCustomers();
-        return 'Customer berhasil dihapus!';
-      },
-      error: (err) => err.response?.data?.message || 'Gagal menghapus customer.',
-    });
-  };
-  
   const rows = customers.map((customer) => (
     <Table.Tr key={customer.id}>
-      <Table.Td>{String(customer.customer_name || '')}</Table.Td>
-      <Table.Td>{String(customer.customer_username || '')}</Table.Td>
-      <Table.Td>{String(customer.customer_phone || '')}</Table.Td>
-      <Table.Td>{String(customer.email || '')}</Table.Td>
-      <Table.Td>
-        {customer.is_verified ? <Badge color="green">Terverifikasi</Badge> : <Badge color="yellow">Pending</Badge>}
-      </Table.Td>
+      <Table.Td>{String(customer.customer_name || '-')}</Table.Td>
+      <Table.Td>{String(customer.customer_username || '-')}</Table.Td>
+      <Table.Td>{String(customer.customer_phone || '-')}</Table.Td>
+      <Table.Td>{String(customer.email || '-')}</Table.Td>
       <Table.Td>
         <Group gap="xs">
-          <ActionIcon component={Link} to={`/customers/${customer.customer_username}`} variant="subtle" color="blue" title="View Details">
+          <ActionIcon 
+            component={Link} 
+            to={`/customers/${customer.customer_username}`} 
+            variant="subtle" 
+            color="blue" 
+            title="Lihat Detail"
+          >
             <IconEye size="1rem" />
-          </ActionIcon>
-          <ActionIcon variant="subtle" color="red" title="Delete Customer" onClick={() => handleDelete(customer.id)}>
-            <IconTrash size="1rem" />
           </ActionIcon>
         </Group>
       </Table.Td>
@@ -115,7 +100,6 @@ export default function CustomerList() {
                 <Table.Th>Username</Table.Th>
                 <Table.Th>No. Telepon</Table.Th>
                 <Table.Th>Email</Table.Th>
-                <Table.Th>Status</Table.Th>
                 <Table.Th>Aksi</Table.Th>
               </Table.Tr>
             </Table.Thead>
@@ -123,7 +107,7 @@ export default function CustomerList() {
               {!loading && rows.length > 0 ? rows : null}
               {!loading && rows.length === 0 && (
                 <Table.Tr>
-                  <Table.Td colSpan={6}>
+                  <Table.Td colSpan={5}>
                     <Center p="lg">
                       <Text c="dimmed">
                         {debouncedSearch ? `Tidak ada customer yang cocok dengan "${debouncedSearch}"` : "Belum ada data customer."}
