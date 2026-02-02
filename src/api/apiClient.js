@@ -6,8 +6,6 @@ const apiClient = axios.create({
   headers: { 'Accept': 'application/json' }
 });
 
-// Interceptor untuk secara otomatis melampirkan token dari localStorage
-// Berguna saat me-refresh halaman.
 apiClient.interceptors.request.use(config => {
   const token = localStorage.getItem('admin_token');
   if (token) {
@@ -16,8 +14,6 @@ apiClient.interceptors.request.use(config => {
   return config;
 }, error => Promise.reject(error));
 
-// Fungsi ini memungkinkan kita untuk mengatur header secara dinamis
-// segera setelah login, tanpa perlu me-refresh halaman.
 export const setAuthToken = (token) => {
   if (token) {
     apiClient.defaults.headers.common['Authorization'] = `Bearer ${token}`;
